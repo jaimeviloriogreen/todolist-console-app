@@ -2,16 +2,17 @@ using TodoListApp.src.Models;
 using TodoListApp.src.Services;
 using TodoListApp.src.Widgets;
 using TodoListApp.src.Prompts;
+using TodoListApp.src.Enums;
 
 namespace TodoListApp.src.Screens;
 
 public class TodoScreen(TodoService todoService) {
   private readonly TodoService _todoService = todoService;
   private readonly string[] tableColumns = [
-    "[GreenYellow]ID[/]",
-    "[GreenYellow]Tarea[/]",
-    "[GreenYellow]Descripción[/]",
-    "[GreenYellow]Status[/]"
+    "[LightGreen]ID[/]",
+    "[LightGreen]Tarea[/]",
+    "[LightGreen]Descripción[/]",
+    "[LightGreen]Status[/]"
   ];
   public void ShowAllTodo() {
     List<Todo> todos = _todoService.GetAll();
@@ -19,8 +20,7 @@ public class TodoScreen(TodoService todoService) {
     Table table = TableWidget.CreateTable(tableColumns);
 
     foreach (Todo todo in todos) {
-      string status = todo.Status.ToString().Replace("EnProgreso", "En progreso");
-      table.AddRow($"{todo.Uuid}"[..8], $"{todo.Name}", $"{todo.Description}", $"{status}");
+      table.AddRow($"{todo.Uuid}"[..8], $"{todo.Name}", $"{todo.Description}", $"{todo.Status}");
     }
 
     AnsiConsole.Write(table);
@@ -32,7 +32,7 @@ public class TodoScreen(TodoService todoService) {
     string name = UserPrompt.Ask("Ingresa una tarea:");
     string description = UserPrompt.Ask("Ingresa una descripción:");
 
-    ToShowPanel(name, description);
+    ToShowPanel(name, description, TodoEnum.Pendiente.ToString());
 
     bool confirm = UserPrompt.Confirm("¿Desea continuar?");
 
@@ -56,13 +56,45 @@ public class TodoScreen(TodoService todoService) {
     ToShowConfirmationMsg(confirm, "¡Tarea eliminada!");
 
   }
+
+  public void UpdateTodo() {
+    List<Todo> todos = _todoService.GetAll();
+
+    var selection = ToShowSelectionOfTodos(todos);
+    var choice = AnsiConsole.Prompt(selection);
+
+    Todo todo = _todoService.GetOne(choice.Uuid);
+    string[] statusChoices = [
+      TodoEnum.Completada.ToString(),
+      TodoEnum.Pendiente.ToString(),
+      TodoEnum.Activa.ToString()
+    ];
+
+    var name = UserPrompt.Ask("Actualiza el nombre", todo.Name);
+    var description = UserPrompt.Ask("Actualiza la descripción", todo.Description);
+
+    var statusPrompt = UserPrompt.Selection($"[green]Actualiza el estado ({todo.Status}):[/]", statusChoices);
+
+    var status = UserPrompt.Prompt(statusPrompt);
+
+    ToShowPanel(name, description, status);
+
+    bool confirm = UserPrompt.Confirm("¿Desea continuar?");
+
+    if (confirm) _todoService.Update(todo.Uuid, name, description, status);
+
+    ToShowConfirmationMsg(confirm, "¡Tarea actualizada!");
+
+
+
+  }
   public void ShowTodoStats() {
-    (double CompleteCount, double InProgressCount, double PendingCount) = _todoService.Stats();
+    (double CompleteCount, double ActiveCount, double PendingCount) = _todoService.Stats();
 
     List<(string, double, Color)> values = [
-      ("Completado", CompleteCount,  Color.Blue),
+      ("Completada", CompleteCount,  Color.Blue),
       ("Pendiente", PendingCount, Color.Red),
-      ("En curso", InProgressCount, Color.Yellow)
+      ("Activa", ActiveCount, Color.Yellow)
     ];
 
     ToDrawChart("Estadísticas de progreso", values);
@@ -72,7 +104,7 @@ public class TodoScreen(TodoService todoService) {
     var selection = UserPrompt.Selection(
       title: "Selecciona una tarea",
       choices: todos,
-      todo => $"[GreenYellow]{todo.Name}:[/] {todo.Description}",
+      todo => $"[GreenYellow]{todo.Name}:[/] {todo.Description} [GreenYellow]({todo.Status})[/]",
       enableSearch: true,
       pageSize: 10,
       placeholderText: "Escribe para buscar una tarea..."
@@ -93,9 +125,9 @@ public class TodoScreen(TodoService todoService) {
       Console.WriteLine();
     }
   }
-  static private void ToShowPanel(string name, string description) {
+  static private void ToShowPanel(string name, string description, string status) {
     AnsiConsole.WriteLine();
-    PanelWidget.DrawPanel(name, description);
+    PanelWidget.DrawPanel(name, description, status);
     AnsiConsole.WriteLine();
   }
   static private void ToDrawChart(string title, List<(string, double, Color)> values) {

@@ -9,8 +9,9 @@ public class MainScreen(TodoScreen todoScreen) {
     ("1. Agregar una tarea", 1),
     ("2. Mostrar todas las tareas", 2),
     ("3. Eliminar una tarea", 3),
-    ("4. Mostrar estadística", 4),
-    ("5. Salir del programa", 0)
+    ("4. Actualizar una tarea", 4),
+    ("5. Mostrar estadística", 5),
+    ("6. Salir del programa", 0)
   ];
 
   public void ToShowMenu() {
@@ -34,6 +35,10 @@ public class MainScreen(TodoScreen todoScreen) {
           _todoScreen.DeleteTodo();
           break;
         case 4:
+          AnsiConsole.Clear();
+          _todoScreen.UpdateTodo();
+          break;
+        case 5:
           AnsiConsole.Clear();
           _todoScreen.ShowTodoStats();
           break;

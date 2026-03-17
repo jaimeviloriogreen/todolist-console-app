@@ -8,7 +8,7 @@ public static class UserPrompt {
   public static SelectionPrompt<T> Selection<T>(
     string title,
     IEnumerable<T> choices,
-    Func<T, string> converter,
+    Func<T, string>? converter = null,
     bool wrapAround = true,
     bool enableSearch = false,
     string placeholderText = "",
@@ -27,8 +27,10 @@ public static class UserPrompt {
 
     return prompt;
   }
-  public static T Ask<T>(T message) {
-    T response = AnsiConsole.Ask<T>($"[green]{message}[/]");
+  public static T Ask<T>(T message, T? defaultValue = default) {
+    string msgWithColor = $"[green]{message}[/]";
+
+    T response = defaultValue == null ? AnsiConsole.Ask<T>(msgWithColor) : AnsiConsole.Ask<T>(msgWithColor, defaultValue);
     return response;
   }
 

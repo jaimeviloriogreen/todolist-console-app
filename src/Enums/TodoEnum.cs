@@ -3,8 +3,8 @@ namespace TodoListApp.src.Enums;
 
 
 public enum TodoEnum {
-  Completado,
+  Completada,
   Pendiente,
-  EnProgreso
+  Activa
 }
 

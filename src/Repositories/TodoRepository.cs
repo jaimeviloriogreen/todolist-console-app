@@ -1,5 +1,6 @@
 namespace TodoListApp.src.Repositories;
 
+using TodoListApp.src.Enums;
 using TodoListApp.src.Models;
 
 public class TodoRepository {
@@ -19,5 +20,18 @@ public class TodoRepository {
   public int Remove(Guid uuid) {
     int removeItem = _todos.RemoveAll(t => t.Uuid == uuid);
     return removeItem;
+  }
+
+  public Todo GetOne(Guid uuid) {
+    Todo todo = _todos.First(t => t.Uuid == uuid);
+    return todo;
+  }
+  public Todo Update(Guid uuid, string name, string description, TodoEnum status) {
+    Todo todo = GetOne(uuid);
+
+    todo.Name = name;
+    todo.Description = description;
+    todo.Status = status;
+    return todo;
   }
 }
