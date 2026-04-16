@@ -12,6 +12,7 @@ TodoApp/
     ├── Interfaces/
     │   ├── IMenuOptions.cs
     │   └── ITodo.cs
+    │   └── ITodoService.cs
     │
     ├── Enums/
     │   └── TodoStatus.cs
@@ -23,7 +24,11 @@ TodoApp/
     │   └── Service.cs
     │
     ├── Widgets/
-    │   └── MessagesRenderer.cs
+    │   └── ChartWidget.cs
+    │   └── PanelWidget.cs
+    │   └── SpinnerWidget.cs
+    │   └── StatusMsgWidget.cs
+    │   └── TableWidget.cs
     │
     ├── Prompts/
     │   └── UserPrompt.cs
